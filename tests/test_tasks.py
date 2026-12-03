@@ -56,7 +56,7 @@ def test_llm_check_update(monkeypatch):
     tasks.run_llm_check.run(prompt="prompt", record_id=str(uuid.uuid4()), config_id=str(uuid.uuid4()))
 
     assert run.status == tasks.CheckRunStatus.COMPLETED
-    assert run.state == ""
+    assert run.state == {}
     assert run.result["errors"][0]["field"] == "metadata.title"
     assert prompts == ["prompt"]
 

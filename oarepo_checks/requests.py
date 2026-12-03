@@ -36,7 +36,13 @@ def _run_llm_check(record: Record, uow: UnitOfWork) -> None:
     configs = ChecksAPI.get_configs(_get_generic_community_ids())
     for config in configs:
         if config.check_id == "llm":
-            ChecksAPI.run_check(config, record, uow)
+            try:
+                ChecksAPI.run_check(config, record, uow)
+            except Exception:
+                current_app.logger.exception(
+                    "Error running LLM check on publish draft submit",
+                    extra={"check_config_id": str(config.id), "record_id": str(record.id)},
+                )
 
 
 class LLMPublishDraftSubmitAction(PublishDraftSubmitAction):

@@ -75,6 +75,7 @@ class RegisterCheckComponent(ServiceComponent):
         check_config_llm = CheckConfig(
             community_id=community.id,  # Community ID where to add check to
             check_id="llm",  # State that we would like to use the LLM check
+            target_type="record",
             severity=Severity.WARN,
             enabled=True,
             params={"prompt": prompt},
@@ -109,6 +110,7 @@ class RegisterCheckComponent(ServiceComponent):
             check_config_llm = CheckConfig(
                 community_id=community.id if community is not None else None,
                 check_id="llm",
+                target_type="record",
                 severity=Severity.WARN,
                 enabled=True,
                 params={"prompt": prompt},

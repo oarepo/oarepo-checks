@@ -151,6 +151,29 @@ def test_submit_record(monkeypatch):
     ]
 
 
+def test_submit_record_continues_when_a_check_fails(monkeypatch):
+    failing, passing = SimpleNamespace(id="failing"), SimpleNamespace(id="passing")
+    ran = []
+
+    def run_check(config, draft, uow):
+        if config is failing:
+            raise RuntimeError("check crashed")
+        ran.append(config)
+
+    monkeypatch.setattr(OARepoCheckComponent, "_get_record_communities", lambda self, record: {"community-id"})
+    monkeypatch.setattr(
+        checks_module,
+        "ChecksAPI",
+        SimpleNamespace(get_configs=lambda community_ids: [failing, passing], run_check=run_check),
+    )
+    component = OARepoCheckComponent(None)
+    component.uow = "uow"
+
+    component.submit_record(identity=None, data={}, record={"id": "record-id"})
+
+    assert ran == [passing]
+
+
 @pytest.mark.skip("Problems with DB fixture that keeps old data between tests")
 def test_run_checks_on_record_create_with_no_community(
     app,

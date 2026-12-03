@@ -97,7 +97,17 @@ class OARepoCheckComponent(ChecksComponent):
             configs,
         )
         for config in configs:
-            run = ChecksAPI.run_check(config, draft, self.uow)
+            try:
+                run = ChecksAPI.run_check(config, draft, self.uow)
+            except Exception:
+                logger.exception(
+                    "Error running check on draft submit",
+                    extra={
+                        "check_config_id": str(config.id),
+                        "record_id": draft["id"] if draft else None,
+                    },
+                )
+                continue
             logger.info("Running check %s, result=%s", config, run)
             if run:
                 updated_runs.append(run)

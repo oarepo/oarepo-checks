@@ -7,12 +7,11 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from flask import current_app
 from invenio_access.permissions import system_identity
-from invenio_checks.base import Check
-from invenio_checks.contrib.metadata.check import CheckResult
+from invenio_checks.base import Check, CheckResult
 from invenio_i18n import get_locale
 from invenio_i18n import lazy_gettext as _
 from oarepo_runtime.proxies import current_runtime
@@ -33,6 +32,7 @@ class LLMCheck(Check):
     id = "llm"
     title = _("AI validation")  # ty: ignore[invalid-assignment]
     description = _("Validates record using AI.")  # ty: ignore[invalid-assignment]
+    target_type = "record"
 
     def validate_config(self, config: CheckConfig) -> bool:
         """Validate the configuration for this metadata check."""
@@ -46,13 +46,15 @@ class LLMCheck(Check):
 
         return True
 
-    def run(self, record: Record, config: CheckConfig) -> CheckResult:
+    def new_result(self) -> CheckResult:
+        """Create an empty result for this check."""
+        return CheckResult(id=self.id, title=str(self.title), description=str(self.description))
+
+    def run(self, record: Record, config: CheckConfig, **kwargs: Any) -> tuple[CheckResult, dict[str, Any]]:  # noqa: ARG002
         """Run the metadata check on a record with the given configuration."""
-        # Create a check result
-        result = CheckResult(self.id, sync=False)
+        result = self.new_result()
         if current_oarepo_checks.llm_client is None:
-            result.sync = True
-            return result
+            return result, {}
 
         # Serialize the record
         try:
@@ -74,7 +76,6 @@ class LLMCheck(Check):
 
         max_prompt_chars = current_app.config.get("OAREPO_CHECKS_MAX_LLM_INPUT_CHARS", 2000000)
         if len(prompt) > max_prompt_chars:
-            result.sync = True
             result.errors.append(
                 {
                     "field": "files",
@@ -83,7 +84,7 @@ class LLMCheck(Check):
                     "severity": "warning",
                 }
             )
-            return result
+            return result, {}
 
         from oarepo_checks.tasks import run_llm_check
 
@@ -93,7 +94,7 @@ class LLMCheck(Check):
             config_id=str(config.id),
         )
 
-        return result
+        return result, {}
 
     def parse_errors(self, llm_output: str) -> list[dict]:
         """Create error messages for the UI."""

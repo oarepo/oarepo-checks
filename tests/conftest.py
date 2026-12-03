@@ -353,6 +353,7 @@ def create_metadata_check(db, community):
     check_config = CheckConfig(
         community_id=community.id,
         check_id="metadata",  # The ID of the MetadataCheck
+        target_type="record",
         severity=Severity.WARN,
         enabled=True,
         params={
@@ -376,6 +377,7 @@ def create_generic_community_metadata_check(db, generic_community):
     check_config = CheckConfig(
         community_id=generic_community.id,
         check_id="metadata",  # The ID of the MetadataCheck
+        target_type="record",
         severity=Severity.WARN,
         enabled=True,
         params={
@@ -399,6 +401,7 @@ def create_llm_check(db, community):
     check_config_llm = CheckConfig(
         community_id=community.id,
         check_id="llm",  # The ID of the LLMCheck
+        target_type="record",
         severity=Severity.WARN,
         enabled=True,
         params={"prompt": "Default prompt"},

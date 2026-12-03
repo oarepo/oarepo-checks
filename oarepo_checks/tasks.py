@@ -11,7 +11,6 @@ from datetime import UTC, datetime
 
 from celery import shared_task
 from flask import current_app
-from invenio_checks.contrib.metadata.check import CheckResult
 from invenio_checks.models import CheckRun, CheckRunStatus
 from invenio_db import db
 
@@ -60,7 +59,7 @@ def run_llm_check(
         run.start_time = datetime.now(UTC)
         run.end_time = datetime.now(UTC)
         run.state = {"message": "LLM check skipped because no LLM client is configured."}
-        run.result = CheckResult(LLMCheck.id).to_dict()
+        run.result = LLMCheck().new_result().to_dict()
 
         db.session.add(run)
         db.session.commit()
@@ -86,12 +85,12 @@ def run_llm_check(
 
         errors = LLMCheck().parse_errors(json_with_errors)
 
-        result = CheckResult(LLMCheck.id)
+        result = LLMCheck().new_result()
         result.errors.extend(errors)
 
         run.status = CheckRunStatus.COMPLETED
         run.end_time = datetime.now(UTC)
-        run.state = ""
+        run.state = {}
         run.result = result.to_dict()
 
         db.session.add(run)

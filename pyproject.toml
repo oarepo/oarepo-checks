@@ -9,12 +9,12 @@ description = "An extension library for invenio-checks"
 readme = "README.md"
 license = "MIT"
 dependencies = [
-    "oarepo[rdm,tests]>=14.2.1b11.dev1,<15.0.0",
+    "oarepo>=15.0.0b10.dev0,<16",
     "oarepo-invenio-typing-stubs>=0.1.0",   # dependency on Descriptor for typed system fields
-    "invenio_checks>=10.0.0,<11.0.0",
-    "oarepo-model>=7.0.0,<8.0.0",
-    "oarepo-requests>=11.0.0,<12.0.0",
-    "oarepo-rdm>=10.0.0,<11.0.0"
+    "invenio-checks>=13.0.0,<14.0.0",
+    "oarepo-model>=8.0.0a1,<9.0.0",
+    "oarepo-requests>=12.0.0a1,<13.0.0",
+    "oarepo-rdm>=11.0.0a1,<12.0.0"
 ]
 requires-python = ">=3.14,<3.15"
 
@@ -23,15 +23,12 @@ Homepage = "https://github.com/oarepo/oarepo-checks"
 
 [project.optional-dependencies]
 dev = [
-    "pytest-invenio",
+    "oarepo[tests]>=15.0.0b10.dev0,<16",
 ]
 tests = [
-    "pytest-invenio",
-    "pytest-oarepo",
+    "oarepo[tests]>=15.0.0b10.dev0,<16",
+    "pytest-oarepo>=8.0.0a1,<9.0.0",
     "deepmerge==2.0"
-]
-oarepo14 = [
-    "oarepo[rdm]>=14,<15",
 ]
 
 [project.entry-points."invenio_celery.tasks"]
@@ -78,3 +75,7 @@ include = [
 
 [tool.hatch.metadata]
 allow-direct-references = true
+
+[tool.uv.sources]
+oarepo-requests = { path = "../oarepo-requests", editable = true }
+oarepo-rdm = { path = "../../oarepo-rdm", editable = true }
